@@ -1,5 +1,7 @@
 # OpenMM documentation
 
+![alt](https://github.com/Alb111/Open_Memory_Manager/blob/main/pictures/image.png)
+
 ## Python Model
 
 ### RISC-V Core simulation
@@ -11,9 +13,14 @@ Implements a simple word addressable SRAM model with an native PicoR32 compatibl
 
 ### Arbitration
 Utilizing Weighted Round Robin Arbitration
-### MESI Cache Coherence 
+
+
+### MSI Directory Cache Coherence 
+
+
 
 ### Memory/cache pool simulation
+Simulates a memory in python utilizing a python 
 
 ### AXI interface
 
