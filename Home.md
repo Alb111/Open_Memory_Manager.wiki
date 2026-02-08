@@ -3,7 +3,6 @@
 
 ## Python Model
 
------------
 
 
 ### RISC-V Core simulation
