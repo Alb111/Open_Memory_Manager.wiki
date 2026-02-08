@@ -2,11 +2,12 @@
 
 ## Python Model
 
-
-
 ### RISC-V Core simulation
+Emulates simple RISC-V ISA memory instructions. ***add more later***
+
 
 ### Memory Controller
+Implements a simple word addressable SRAM model with an native PicoR32 compatible AXI-4 Lite interface. We achieved this through python by using dictionary-based mapping to our memory pool module. Reads and Writes data in little endian format, for full or partial chunks of the memory to be interfaced with at a time. The axi handler processes incoming memory requests, performing reads when the write strobe is zero and writes otherwise, and asserts the ready signal once the operation completes.
 
 ### Arbitration
 Utilizing Weighted Round Robin Arbitration
