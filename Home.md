@@ -1,5 +1,5 @@
 # OpenMM documentation
-=======
+-----------
 
 ## Python Model
 
