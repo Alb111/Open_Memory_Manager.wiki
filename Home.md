@@ -1,1 +1,1 @@
-#Welcome to the OpenMM wiki!
+# Welcome to the OpenMM documentation!
