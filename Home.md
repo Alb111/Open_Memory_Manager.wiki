@@ -18,21 +18,6 @@ Utilizing Weighted Round Robin Arbitration
 ### MSI Directory Cache Coherence 
 
 
-
-### Memory/cache pool simulation
-Simulates a memory in python utilizing a python 
-
 ### AXI interface
 
-### Serial Interposer Communication
-
-
-## RTL Model
-
-### RISC-V Core simulation
-### Memory Controller
-### Arbitration
-### MESI Cache Coherence 
-### Memory/cache pool simulation
-### AXI interface
 ### Serial Interposer Communication
