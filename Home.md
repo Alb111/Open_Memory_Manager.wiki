@@ -5,7 +5,7 @@
 ## Python Model
 
 ### RISC-V Core simulation
-Emulates simple RISC-V ISA memory instructions. ***add more later***
+Emulates simple RISC-V ISA memory instructions. Using Async python cores, we simulate each core requesting different memories and stressing the system. From there we can integrate testing.
 
 
 ### Memory Controller
