@@ -1,6 +1,6 @@
 # OpenMM documentation
 
-<img src="https://github.com/Alb111/Open_Memory_Manager/blob/main/pictures/Architechure2.png" width="50%">
+<img src="https://github.com/Alb111/Open_Memory_Manager/blob/main/pictures/Architechure2.png" width="300">
 
 ## Python Model
 
