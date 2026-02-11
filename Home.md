@@ -22,9 +22,9 @@ The arbiter waits until all requesters have submitted their requests for the cur
 ### MSI Directory Cache Coherence 
 
 
-### AXI interface
+### Interface specification
 
-### Serial Interposer Communication
+### Data formatting
 
 ## Signals and Busses
 
