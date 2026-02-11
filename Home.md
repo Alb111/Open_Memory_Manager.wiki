@@ -3,6 +3,8 @@
 ## Architecture layout
 <img src="https://github.com/Alb111/Open_Memory_Manager/blob/main/pictures/Architechure2.png" width="60%">
 
+# Overview
+
 ## Python Model
 
 ### Traffic simulation
@@ -25,3 +27,9 @@ The arbiter waits until all requesters have submitted their requests for the cur
 ### Serial Interposer Communication
 
 ## Signals and Busses
+
+## Error handling
+
+## Limitations / Assumptions
+
+#
