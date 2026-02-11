@@ -1,6 +1,6 @@
 # OpenMM documentation
 
-![alt](https://github.com/Alb111/Open_Memory_Manager/blob/main/pictures/image.png)
+![alt](https://github.com/Alb111/Open_Memory_Manager/blob/main/pictures/Architechure2.png)
 
 ## Python Model
 
