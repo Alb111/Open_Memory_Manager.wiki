@@ -23,3 +23,5 @@ The arbiter waits until all requesters have submitted their requests for the cur
 ### AXI interface
 
 ### Serial Interposer Communication
+
+## Signals and Busses
