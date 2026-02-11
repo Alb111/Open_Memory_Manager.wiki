@@ -4,8 +4,8 @@
 
 ## Python Model
 
-### RISC-V Core simulation
-Emulates simple RISC-V ISA memory instructions. Using Async python cores, we simulate each core requesting different memories and stressing the system. From there we can integrate testing.
+### Traffic simulation
+Each Core represents an independent processor that can issue read or write memory transactions by constructing AXI-style request packets and sending them to a provided handler. The handler connects the core to the arbitration layer, which determines whether the request is granted access to memory during that cycle. If a core has no work to perform in a given cycle, it can issue a “no valid request” transaction, allowing the arbitration mechanism to remain synchronized across all cores. Within the python model, the CPU class is orchestrating while Core is receiving which task and ties together the components of the memory controller, and then simulates workloads through the entire model. This allows for a multi-core approach to the simulation, and allows for a testing model of the system.
 
 
 ### Memory Controller
