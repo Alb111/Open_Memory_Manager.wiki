@@ -34,7 +34,7 @@ Implements a centralized directory controller that tracks global coherence owner
 ### Boot Controller
 Manages the transfer of program data from external Flash memory into the system’s internal SRAM. This process allows the system to fetch the program image from the external Flash so that instructions are available in local memory when the cores are released from reset.
 
-While the transfer is in progress, the controller keeps a global reset signal asserted, which keeps the CPU cores frozen and prevents them from fetching instructions. The controller communicates with the external Flash via an SPI interface to retrieve 8-bit data packets, which it assembles into 32-bit words. These words are then passed to the Memory Controller, which distributes them to the SRAM banks. Once the entire program has been successfully loaded into memory, the Boot Controller releases the core resets, allowing the CPUs to wake up and begin execution from the populated SRAM.
+While the transfer is in progress, the controller keeps a global reset signal asserted, which keeps the CPU cores frozen and prevents them from fetching instructions. The controller communicates with the external Flash via an SPI interface to retrieve 8-bit data packets, which it assembles into 32-bit words. These words are then passed to the Arbiter, which will then send them to the Memory Controller to distribute to the SRAM banks. Once the entire program has been successfully loaded into memory, the Boot Controller releases the core resets, allowing the CPUs to wake up and begin execution from the populated SRAM.
 
 
 ### Interface specification
