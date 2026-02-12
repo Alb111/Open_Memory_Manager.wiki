@@ -1,5 +1,5 @@
-### Interface:
-#### Data Interface
+# Interface:
+## Data Interface
 Transmitting:
 - tvalid_i
 - tdata_i
@@ -9,14 +9,14 @@ Receiving:
 - rready_i
 - rdata_o
 - rvalid_o
-#### Serial Interface
+## Serial Interface
 - en_o
 - serial_o
 - en_i
 - serial_i
-### Transmission Types
+# Transmission Types
 Allows you to send messages of different lengths by assigning message lengths to message types encoded in binary. These lengths must be set as parameters (verilog not python model)
-### Transmission Interaction:
+# Transmission Interaction:
 Transmissions start from the LSB and end at the MSB of the tdata_i bus
 
 1. tvaild_i goes high and tready_o is high, indicating the data inputs are valid and ready to be sent
@@ -31,7 +31,7 @@ Transmissions start from the LSB and end at the MSB of the tdata_i bus
 3. en_o goes low one cycle after the last bit gets sent
 	- tready_o goes high
 	- shift register unlocks becoming transparent to tdata_i
-### Receiving Interaction:
+# Receiving Interaction:
 MSB stored in the first registers of the shift register meaning the metadata will always be in the same place
 
 1. en_i goes high, indicating a message is being sent
