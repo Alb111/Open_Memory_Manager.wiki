@@ -5,6 +5,7 @@ Transmitting:
 - tdata_i
 - tready_o
 - tmsg_type/tmsg_len
+
 Receiving:
 - rready_i
 - rdata_o
