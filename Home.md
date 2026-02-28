@@ -2,7 +2,7 @@
 
 ## Architecture layout
 <img src="https://github.com/Alb111/Open_Memory_Manager/blob/main/pictures/Architechure.svg" width="60%">
-<img src="https://github.com/Alb111/Open_Memory_Manager/blob/main/pictures/full_design.svg" width="60%">
+<img src="https://github.com/Alb111/Open_Memory_Manager/blob/main/pictures/full design.svg" width="60%">
 # Overview
 
 ## Python Model
