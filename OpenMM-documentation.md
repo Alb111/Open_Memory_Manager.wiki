@@ -22,10 +22,4 @@
 | <img src="https://github.com/Alb111/Open_Memory_Manager/blob/main/pictures/Architechure.svg" width="90%"> | <img src="https://github.com/Alb111/Open_Memory_Manager/blob/main/pictures/full design.svg" width="250%"> |
 
 
-### Data formatting
-
-## Signals and Busses
-
-## Error handling
-
 ## Limitations / Assumptions
