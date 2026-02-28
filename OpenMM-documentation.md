@@ -1,5 +1,3 @@
-# OpenMM documentation
-
 # About This Project
 
 **OpenMM** is an open-source memory management system designed and built as a senior capstone project for **CSE 127A/B at UC Santa Cruz**. The project implements a full-featured shared memory controller system being utilized by two PicoRV32 cores. Our model consists of Python (simulation model) and RTL (hardware design).
