@@ -18,7 +18,8 @@ Welcome to the OpenMM Wiki!
 # Overview
 
 
-## [Top-Level Architechure](Top-Level-Architechure)
+## [Architecture](Architecture)
+## [Block Diagram w/ Signals](Block-Diagram)
 ## [Python Model](Python-Model)
 ## [RTL Model](RTL-Model)
 ## [Serializer Documentation](Serializer-Module)
