@@ -1,8 +1,18 @@
 # OpenMM documentation
 
-## About this project
+## About This Project
 
-This project 
+**OpenMM** is an open-source memory management system designed and built as a senior capstone project for **CSE 127A/B at UC Santa Cruz**. The project implements a full-featured shared memory controller system being utilized by two PicoRV32 cores. Our model consists of Python (simulation model) and RTL (hardware design).
+
+## Collaborators
+
+| Name | GitHub |
+|------|--------|
+| Nicholas Gaither | [@nsgaither](https://github.com/nsgaither) |
+| Albert Felix | [@Alb111](https://github.com/Alb111) |
+| Saanj Shetty | [@saanj135](https://github.com/saanj135) |
+| Jack Wong | [@DancyPancy](https://github.com/DancyPancy) |
+| Rishikesh Sethuraman | [@DaDurpyDude](https://github.com/DaDurpyDude) |
 
 ## Architecture layout
 
