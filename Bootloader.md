@@ -31,8 +31,8 @@ Manages the automated transfer of program data from external Flash memory into t
 
 **Memory Write:**
 * Once a full 32-bit word is ready, `sram_wr_en_o` pulses for one cycle.
-* The data is driven directly to the Memory Controller via a dedicated mux, bypassing the Coherence Directory.
+* The data is driven directly to the Memory Controller via a dedicated mux.
 
 **Completion:**
-* The sequence repeats until BOOT_SIZE is reached.
+* The sequence repeats until `BOOT_SIZE` is reached.
 * `flash_csb_o` returns high, `boot_done_o` goes high, and `cores_en_o` activates the CPU cores.
