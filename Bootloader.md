@@ -20,7 +20,7 @@ Manages the automated transfer of program data from external Flash memory into t
 * `boot_done_o`: Handover signal and Mux selector.
 
 ## Boot Sequence Interaction:
-**Initialization:** `reset_i` is de-asserted. The FSM pulls `flash_csb_o` low and keeps `cores_en_o` low to freeze CPU execution.
+**Initialization:** `reset_i` is de-asserted (provided pass_thru_en_i is low). The FSM pulls `flash_csb_o` low to select the Flash chip and keeps `cores_en_o` low to freeze CPU execution.
 
 **Command Phase:** The controller sends the Read Command (0x03) followed by three 8-bit address bytes (0x000000) through the SPI engine.
 
@@ -31,7 +31,7 @@ Manages the automated transfer of program data from external Flash memory into t
 
 **Memory Write:**
 * Once a full 32-bit word is ready, `sram_wr_en_o` pulses for one cycle.
-* The data is driven directly to the Memory Controller via a dedicated mux.
+* The data is driven directly to the Memory Controller via a dedicated mux, which will then write the data to the SRAM.
 
 **Completion:**
 * The sequence repeats until `BOOT_SIZE` is reached.
