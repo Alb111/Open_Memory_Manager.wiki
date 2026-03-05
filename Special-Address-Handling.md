@@ -4,8 +4,8 @@ The special address handler goes between the core and the cache controller. It i
 | **Special Address**        | **Register Name** | **Description**                           |
 | -------------------------- | ----------------- | ----------------------------------------- |
 | `8000_0000`                | **WHOAMI**        | Device identification/signature register. |
-| `8000_0018`                | **GPIO CSR**      | Direction of GPIO pins. Out: 1, In: 0     |
-| `8000_0010` to `8000_0017` | **GPIO DATA**     | Data Adresses GPIO 0-7.                   |
+| `8000_0018`                | **MMIO CSR**      | Direction of MMIO pins. Out: 1, In: 0     |
+| `8000_0010` to `8000_0017` | MMIO DATA**       | Data Adresses MMIO 0-7.                   |
 # Who Am I Register
 This register is tied to a pin off chip. Within the interposer it is tied to either low (core 0) or high (core 1). Since both cores start with their program counter at 0, and since the picorv32 cores have no concept of cpu id, the who am i register is required to branch each core into its task.
 
@@ -24,7 +24,7 @@ core_0:
 core_1:
 ... core 1 tasks ...
 ```
-# GPIO CSR
-The GPIO control status register holds the IO direction for the GPIO pins, 0 to configure a pin as an input, and 1 to configure a pin as an output. The least significant 8 bits of the wdata from the memory request correspond to the 8 GPIO pins. For example writing `0b0001_0101` in wdata\[7:0\] to the address `0x8000_0018` will set pins 0, 2, & 4 to outputs while the rest will be configured to inputs. Outputs can be written to by the CPU while inputs are configured to read only, and will not be changed by a write request from the CPU without changing it's configuration.
-# GPIO DATA
-Each pin has it's own address from `8000_0010` to `8000_0017`. The handler will only fulfill write requests to addresses that are configured to outputs. The CPU can however read any of the addresses regardless of configuration. When writing to a GPIO register, only the least significant bit is considered. The value of wdata\[0\] is written to the requested register. When fulfilling a read request, only rdata\[0\] is set the the value of the requested register.
+# MMIO CSR
+The MMIO control status register holds the IO direction for the MMIO pins, 0 to configure a pin as an input, and 1 to configure a pin as an output. The least significant 8 bits of the wdata from the memory request correspond to the 8 MMIO pins. For example writing `0b0001_0101` in wdata\[7:0\] to the address `0x8000_0018` will set pins 0, 2, & 4 to outputs while the rest will be configured to inputs. Outputs can be written to by the CPU while inputs are configured to read only, and will not be changed by a write request from the CPU without changing it's configuration.
+# MMIO DATA
+Each pin has it's own address from `8000_0010` to `8000_0017`. The handler will only fulfill write requests to addresses that are configured to outputs. The CPU can however read any of the addresses regardless of configuration. When writing to a MMIO register, only the least significant bit is considered. The value of wdata\[0\] is written to the requested register. When fulfilling a read request, only rdata\[0\] is set the the value of the requested register.
