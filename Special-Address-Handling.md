@@ -1,30 +1,50 @@
-# Description
-The special address handler goes between the core and the cache controller. It intercepts special addresses that aren't directed to main memory, and fulfills those requests. If the address requested by the core is not in the special address space, it passes the request to the cache controller
+# Special Address Handling
 
-| **Special Address**        | **Register Name** | **Description**                           |
-| -------------------------- | ----------------- | ----------------------------------------- |
-| `8000_0000`                | **WHOAMI**        | Device identification/signature register. |
-| `8000_0018`                | **MMIO CSR**      | Direction of MMIO pins. Out: 1, In: 0     |
-| `8000_0010` to `8000_0017` | MMIO DATA**       | Data Adresses MMIO 0-7.                   |
-# Who Am I Register
-This register is tied to a pin off chip. Within the interposer it is tied to either low (core 0) or high (core 1). Since both cores start with their program counter at 0, and since the picorv32 cores have no concept of cpu id, the who am i register is required to branch each core into its task.
+The special address handler is currently implemented in `OMM_CPU/src/sp_addr_handling` and modeled in `OMM/cocotb/emulation/sp_addr_handler.py`.
 
-At the start of any program, the cores must load the value of the WHOAMI register. This way even with the same instruction the cores will load different values. After the value is loaded each core can branch to it's own instructions. Here is an assembly example to visualize:
+It sits between PicoRV32 and the cache controller. Special addresses are answered locally; all other addresses pass through to the normal cache path.
 
+## OMM_CPU Address Table
+
+| Address | Name | Access | Description |
+|---:|---|---|---|
+| `0x8000_0000` | WHOAMI | read | Returns `{24'h0, cpu_id_i}`. The current endpoint supplies `cpu_id_i` from `cache_interface`. |
+| `0x8000_0010` to `0x8000_0017` | MMIO data | read/write | One address per GPIO pin. Writes affect only pins configured as outputs. Reads return output register state for outputs or live pin state for inputs. |
+| `0x8000_0018` | MMIO CSR | read/write | GPIO direction register. Bit value `1` means output, `0` means input. |
+| `0x8000_0020` | Flush | read/write handshake | Issues a cache flush request through `flush_valid_o` and `flush_addr_o`; completes when `flush_ready_i` is high. |
+
+## GPIO Mapping
+
+In `OMM_CPU/chip_core`, GPIO is mapped to:
+
+```text
+bidir[23:30] <-> gpio[7:0]
 ```
-# load value of WhoAmI (differs based on core id)
-lw t1, 0(0x8000_0000)
 
-# branch if not zero (split program counters of each core)
+Direction is controlled by the MMIO CSR at `0x8000_0018`.
+
+## Behavior
+
+- A transaction is special if it targets WHOAMI, MMIO, or flush.
+- Special reads/writes do not assert the downstream cache `pass_mem_valid`.
+- Non-special transactions pass `mem_addr`, `mem_wdata`, and `mem_wstrb` through unchanged.
+- MMIO and WHOAMI are always ready.
+- Flush readiness is controlled by the cache controller through `flush_ready_i`.
+
+## Example Startup Use
+
+Both cores in a future multi-core system can start from the same program counter and branch based on WHOAMI:
+
+```asm
+# Load the endpoint/core id from WHOAMI.
+li   t0, 0x80000000
+lw   t1, 0(t0)
+
+# Branch if this is not core 0.
 bnez t1, core_1
-
-core_0:
-... core 0 tasks ...
-
-core_1:
-... core 1 tasks ...
 ```
-# MMIO CSR
-The MMIO control status register holds the IO direction for the MMIO pins, 0 to configure a pin as an input, and 1 to configure a pin as an output. The least significant 8 bits of the wdata from the memory request correspond to the 8 MMIO pins. For example writing `0b0001_0101` in wdata\[7:0\] to the address `0x8000_0018` will set pins 0, 2, & 4 to outputs while the rest will be configured to inputs. Outputs can be written to by the CPU while inputs are configured to read only, and will not be changed by a write request from the CPU without changing it's configuration.
-# MMIO DATA
-Each pin has it's own address from `8000_0010` to `8000_0017`. The handler will only fulfill write requests to addresses that are configured to outputs. The CPU can however read any of the addresses regardless of configuration. When writing to a MMIO register, only the least significant bit is considered. The value of wdata\[0\] is written to the requested register. When fulfilling a read request, only rdata\[0\] is set the the value of the requested register.
+
+## Current Repo Split
+
+- `OMM_CPU` has the active RTL implementation.
+- `OMM` has the Python reference model and an older/stale cocotb target, but its current top-level RTL does not instantiate `sp_addr_handler`.

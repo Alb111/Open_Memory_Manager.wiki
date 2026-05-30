@@ -1,38 +1,64 @@
-# Boot Controller
-Manages the automated transfer of program data from external Flash memory into the system’s internal SRAM during the initial boot-up sequence.
+# Bootloader
 
-## Interface:
+The bootloader subsystem currently lives in `OMM/src/housekeeping`. It is not present in the current `OMM_CPU` top-level path.
 
-### SPI Flash Interface:
+## Purpose
 
-* `spi_sck_o`: Serial clock output.
-* `spi_mosi_o`: Serial data output (Commands/Addresses).
-* `spi_miso_i`: Serial data input (Flash data).
-* `flash_csb_o`: Active-low chip select.
+The bootloader copies program data from an external SPI flash into the SRAM-backed memory controller before releasing the rest of the system. It allows the chip to start from external nonvolatile storage instead of requiring SRAM contents to be preloaded.
 
-### Memory Controller Interface:
-* `sram_wr_en_o`: Write enable pulse for a 32-bit word.
-* `sram_addr_o`: Target memory address.
-* `sram_data_o`: 32-bit assembled data word.
+## OMM RTL Blocks
 
-### System Control:
-* `cores_en_o`: Global enable for CPU cores (active high).
-* `boot_done_o`: Handover signal and Mux selector.
+| Module | Purpose |
+|---|---|
+| `spi_engine.sv` | Low-level SPI master. Sends command/address bytes and receives flash data bytes. |
+| `boot_fsm.sv` | Boot sequence controller. Sends read command `0x03`, sends the start address, collects bytes, packs 32-bit little-endian words, and writes them to memory. |
+| `housekeeping_top.sv` | Integrates `spi_engine` and `boot_fsm` and exposes a memory-controller-facing interface. |
+| `boot_flash_wrapper.sv` | Cocotb wrapper for bootloader plus Cypress flash model tests. |
+| `boot_mem_wrapper.sv` | Cocotb integration wrapper for bootloader-to-memory tests. |
 
-## Boot Sequence Interaction:
-**Initialization:** `reset_i` is de-asserted (provided pass_thru_en_i is low). The FSM pulls `flash_csb_o` low to select the Flash chip and keeps `cores_en_o` low to freeze CPU execution.
+## External SPI Pins In OMM
 
-**Command Phase:** The controller sends the Read Command (0x03) followed by three 8-bit address bytes (0x000000) through the SPI engine.
+| Function | Current pad |
+|---|---|
+| Flash `MISO` | `input[0]` |
+| Flash `SCLK` | `bidir[1]` |
+| Flash `MOSI` | `bidir[2]` |
+| Flash `CSB` | `bidir[3]` |
+| Debug/pass-through enable | `input[1]` |
 
-**Data Retrieval:**
-* The SPI engine fetches 8-bit packets from Flash.
-* The Boot FSM collects these into a 32-bit word_buffer.
-* Assembly follows Little-Endian order: Byte 0 (bits 7:0) to Byte 3 (bits 31:24).
+## Boot Sequence
 
-**Memory Write:**
-* Once a full 32-bit word is ready, `sram_wr_en_o` pulses for one cycle.
-* The data is driven directly to the Memory Controller via a dedicated mux, which will then write the data to the SRAM.
+1. Reset is released while pass-through/debug mode is low.
+2. The boot FSM drives SPI read command `0x03`.
+3. It sends the 24-bit start address, currently parameterized from `SRAM_BASE_ADDR`.
+4. It reads bytes from flash and packs four bytes into one 32-bit little-endian word.
+5. It writes each word to the memory-controller interface using full word strobes.
+6. After `BOOT_SIZE` bytes, `boot_done_o` and `cores_en_o` assert.
 
-**Completion:**
-* The sequence repeats until `BOOT_SIZE` is reached.
-* `flash_csb_o` returns high, `boot_done_o` goes high, and `cores_en_o` activates the CPU cores.
+`housekeeping_top` defaults to `BOOT_SIZE = 512` bytes and `SRAM_BASE_ADDR = 0x0000_0000`.
+
+## Pass-Through Mode
+
+When `pass_thru_en_i` is asserted:
+
+- Internal bootloader activity is suppressed.
+- The boot memory path is not selected.
+- External tooling can safely own the flash pins for programming or debug.
+
+In `OMM/chip_core`, `debug_mode` selects the normal directory/memory path even before boot completes.
+
+## Verification
+
+Relevant `OMM` targets:
+
+```bash
+make test-boot
+make test-boot-flash
+make test-boot-mem
+```
+
+The current tests cover reset behavior, complete boot transfers, pass-through behavior, boot interruption, Cypress flash-model interaction, and boot writes reaching the SRAM-backed memory path.
+
+## OMM_CPU Status
+
+`OMM_CPU` currently has no SPI bootloader. Its PicoRV32 reset is held until local SRAM initialization finishes, then the CPU starts at address `0x0000_0000`. A real firmware load path is still open work for that repository.

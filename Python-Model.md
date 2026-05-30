@@ -1,25 +1,49 @@
-## Python Model
+# Python Model
 
-### Traffic simulation
-Each Core represents an independent processor that can issue read or write memory transactions by constructing AXI-style request packets and sending them to a provided handler. The handler connects the core to the arbitration layer, which determines whether the request is granted access to memory during that cycle. If a core has no work to perform in a given cycle, it can issue a “no valid request” transaction, allowing the arbitration mechanism to remain synchronized across all cores. Within the python model, the CPU class is orchestrating while Core is receiving which task and ties together the components of the memory controller, and then simulates workloads through the entire model. This allows for a multi-core approach to the simulation, and allows for a testing model of the system.
+The main executable system model lives in `OMM/cocotb/emulation`. It is the best current reference for intended full-system behavior across cores, caches, directory, memory, MSI transitions, and arbitration.
 
+`OMM_CPU/cocotb/emulation` contains a smaller subset of Python references, mainly request types, memory, and MSI transition helpers used by endpoint tests.
 
-### Memory Controller
-Implements a simple word addressable SRAM model with an native PicoR32 compatible AXI-4 Lite interface. We achieved this through python by using dictionary-based mapping to our memory pool module. Reads and Writes data in little endian format, for full or partial chunks of the memory to be interfaced with at a time. The axi handler processes incoming memory requests, performing reads when the write strobe is zero and writes otherwise, and asserts the ready signal once the operation completes.
+## Major Model Components
 
-### Arbitration
-We used a Weighted Round Robin Arbiter, a control component used when multiple requesters (such as CPU cores or bus masters) are competing for access to a single shared memory. Each requester is assigned a weight that determines how many requests it is allowed to win access during a scheduling cycle. The arbiter collects all incoming requests, examines which requesters are actively asking for service, and selects one according to a rotating priority scheme that uses configured weights. This ensures that the system allocates bandwidth fairly, and preventing a core from being starved of memory, while still keeping memory intensive tasks at a priority.
+| File | Purpose |
+|---|---|
+| `CPU.py` | Orchestrates multiple `Core` objects, memory/cache/directory connections, and test workloads. |
+| `core.py` | Issues read, write, and idle/no-valid AXI-style transactions for one simulated core. |
+| `memory_v2.py` | Word-addressable SRAM model with read/write strobes and a PicoRV32-like AXI-lite handler. |
+| `cache_v3.py` | Private cache-controller model with MSI states, misses, upgrades, snoops, dirty flushes, and eviction helpers. |
+| `directory_v2.py` | Central directory model tracking sharers, modified owner, memory writebacks, and snoop dispatch. |
+| `msi_v2.py` | Golden MSI transition rules for processor events and snoop events. |
+| `weighted_round_robin.py` | Python model of weighted round-robin request arbitration. |
+| `sp_addr_handler.py` | Python reference for WHOAMI and MMIO special-address behavior. |
+| `axi_request_types.py` | Shared transaction containers for normal memory and coherence requests. |
 
-The arbiter waits until all requesters have submitted their requests for the current arbitration round, determines which requester should be granted access based on its weighted scheduling state. The internal state tracks how many “credits” remain. After a grant is issued, that requester’s transaction is forwarded to the shared AXI handler. Meanwhile all other requesters are held back for that arbitration cycle. The AXI handler then processes the granted transaction and returns the response exclusively to the winning requester, preserving the illusion that each core has private access to the bus.
+## Traffic Simulation
 
-### MSI Directory Cache Coherence
-Implements the coherence layer used by the python model so that private caches across multiple cores observe a consistent view of shared memory. This design uses a centralized directory with per core cache controllers and a shared MSI transition engine. All coherence traffic follows the same AXI style request structure already used in the project, so integration with the CPU model, shared SRAM model, and interposer model stays consistent.
+Each `Core` issues memory-like requests through a handler. The handler can be a direct memory path, an arbiter path, or the cache/directory path depending on the test. A core can also issue a no-valid request so all requesters remain cycle-synchronized during arbitration tests.
 
-#### MSI
-Implements the protocol transition logic for the three coherence states Invalid, Shared, and Modified. The MSI module is used as a rules engine, not as the owner of cache data or directory metadata. Given a current state and an incoming event, it returns the next state, whether a coherence command must be issued, and whether a flush is required. This keeps protocol behavior in one location so both cache and directory use identical transition rules and avoid duplicated logic.
+The model is useful because it keeps the high-level intended behavior explicit while the RTL pieces are still being integrated.
 
-#### Cache
-Implements a private per core cache controller that handles CPU reads and writes through the existing AXI fields `mem_valid`, `mem_instr`, `mem_ready`, `mem_addr`, `mem_wdata`, `mem_wstrb`, and `mem_rdata`. The cache tracks local line data and local MSI state, then consults the MSI module to decide state transitions and coherence actions. On misses or upgrades, it sends coherence commands to the directory path. On snoop requests from the directory, it updates local state and returns flush data when required by MSI semantics.
+## Memory Controller Model
 
-#### Directory
-Implements a centralized directory controller that tracks global coherence ownership per address using compact metadata for state and sharers. It receives coherence commands from caches, applies ordered handling through the internal arbitration point, issues snoops to peer caches when invalidation or intervention is needed, and updates shared memory on dirty writeback. The directory then returns completion data through the same AXI style interface, allowing clean integration with the shared SRAM model and the interposer communication path.
+`MemoryController` stores words in a Python dictionary. Reads return little-endian 32-bit words. Writes use byte strobes so partial writes can update only selected bytes. The `axi_handler` treats `wstrb == 0` as a read and nonzero `wstrb` as a write.
+
+## Arbitration
+
+The weighted round-robin model grants one active requester at a time. Per-requester weights control how many grants a requester can receive before rotation. With equal weights, this behaves like standard round-robin arbitration and prevents starvation when multiple cores are active.
+
+## MSI Coherence Model
+
+The Python MSI model defines:
+
+- Processor events: local read and write requests.
+- Snoop events: remote read, exclusive read, and upgrade requests.
+- Coherence commands: `BusRd`, `BusRDX`, `BusUPGR`, eviction commands, and snoop acknowledgements.
+
+The directory model uses these rules to decide when to add sharers, transfer modified ownership, invalidate peer caches, request dirty data, and update backing memory.
+
+## Relation to RTL
+
+- Cocotb tests compare several RTL state machines against these Python golden rules.
+- The Python directory/cache model is more complete as a system-level reference than either single RTL top-level currently is.
+- When RTL behavior changes, update the Python model or explicitly document why the RTL intentionally diverges.
