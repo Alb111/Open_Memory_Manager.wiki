@@ -43,8 +43,6 @@ make render-image
 Current development notes:
 
 - The current `final/metrics.csv` reports zero flow errors, zero setup/hold violation counts, and zero LVS/DRC error counts in the generated snapshot.
-- Lint warnings and max slew/cap violations are still present. Treat the run as a development snapshot, not final signoff.
-- The SRAM macro placement includes a small uniform X nudge intended to avoid marginal M3 spacing at SRAM edges.
 
 ## OMM_CPU Physical Setup
 
@@ -61,8 +59,7 @@ Current development notes:
 
 Current development notes:
 
-- The current active tree has no DLL source file or DLL macro-placement file.
-- `final/metrics.csv` currently reports zero flow errors and no setup or hold timing violations, but reports lint warnings plus max slew/cap violations. Treat this as unfinished closure.
+- `final/metrics.csv` currently reports zero flow errors and no setup or hold timing violations.
 
 ## Final View Contents
 
@@ -80,10 +77,3 @@ Both repos currently contain:
 | `render/chip_top.png` | Rendered layout image. |
 | `metrics.csv` / `metrics.json` | Flow metrics snapshot. |
 
-## Signoff Checklist Still Open
-
-- Run current DRC/LVS/precheck with the intended final configs.
-- Review all warnings and electrical-rule violations.
-- Confirm pad assignments against the intended board/package.
-- Re-run gate-level simulation after regenerating `final/`.
-- Keep physical placement constraints for SRAM macros under version control.
