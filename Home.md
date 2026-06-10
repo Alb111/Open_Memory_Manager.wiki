@@ -1,4 +1,4 @@
-# Open Memory Manager Wiki
+# Open Memory Manager Documentation
 
 Open Memory Manager is an open-source memory-management and cache-coherence ASIC project targeting GF180MCU and the wafer.space MPW flow. The current work is split across two related repositories:
 
