@@ -20,11 +20,11 @@ The bootloader copies program data from an external SPI flash into the SRAM-back
 
 | Function | Current pad |
 |---|---|
-| Flash `MISO` | `input[0]` |
+| Flash `MISO` | `bidir[40]` |
 | Flash `SCLK` | `bidir[1]` |
 | Flash `MOSI` | `bidir[2]` |
 | Flash `CSB` | `bidir[3]` |
-| Debug/pass-through enable | `input[1]` |
+| Debug/pass-through enable | `bidir[41]` |
 
 ## Boot Sequence
 
@@ -61,4 +61,4 @@ The current tests cover reset behavior, complete boot transfers, pass-through be
 
 ## OMM_CPU Status
 
-`OMM_CPU` currently has no SPI bootloader. Its PicoRV32 reset is held until local SRAM initialization finishes, then the CPU starts at address `0x0000_0000`. A real firmware load path is still open work for that repository.
+`OMM_CPU` currently has no SPI bootloader in its top-level RTL. Its PicoRV32 reset is held until local SRAM initialization finishes, then the CPU starts at address `0x0000_0000`. The repository does include tiny source-level RV32IM stress programs under `firmware/stress_tests`, but a complete hardware firmware load path is still open work for that repository.

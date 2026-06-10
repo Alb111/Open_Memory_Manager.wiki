@@ -11,7 +11,7 @@ It sits between PicoRV32 and the cache controller. Special addresses are answere
 | `0x8000_0000` | WHOAMI | read | Returns `{24'h0, cpu_id_i}`. The current endpoint supplies `cpu_id_i` from `cache_interface`. |
 | `0x8000_0010` to `0x8000_0017` | MMIO data | read/write | One address per GPIO pin. Writes affect only pins configured as outputs. Reads return output register state for outputs or live pin state for inputs. |
 | `0x8000_0018` | MMIO CSR | read/write | GPIO direction register. Bit value `1` means output, `0` means input. |
-| `0x8000_0020` | Flush | read/write handshake | Issues a cache flush request through `flush_valid_o` and `flush_addr_o`; completes when `flush_ready_i` is high. |
+| `0x8000_0020` | Flush | read/write handshake | Issues a cache flush request through `flush_valid_o`; completes when `flush_ready_i` is high. The current RTL latches the special-address word itself as `flush_addr_o`. |
 
 ## GPIO Mapping
 

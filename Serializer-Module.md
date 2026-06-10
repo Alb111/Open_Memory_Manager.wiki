@@ -8,7 +8,7 @@ The serializer blocks move decoded cache/directory messages over a narrow interp
 |---|---|---|
 | `tserializer` | `src/interposer_interface/tserializer.sv` | Converts a parallel message into a bit stream over `NUM_PINS` lanes. |
 | `rserializer` | `src/interposer_interface/rserializer.sv` | Reconstructs a received bit stream into a parallel message. |
-| `cache_interface` | both repos | Cache-side packet encoder/decoder around the serializers. |
+| `cache_interface` | `OMM_CPU` | Cache-side packet encoder/decoder around the serializers. |
 | `directory_interface` | `OMM` | Directory-side packet encoder/decoder around the serializers. |
 | `lossy_pipe_stage` | both repos | Test/helper pipe stage for modeling or staging serialized traffic. |
 

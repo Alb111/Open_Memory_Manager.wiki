@@ -4,26 +4,29 @@ This page combines the current memory and special-address information from `OMM`
 
 ## OMM Directory/Memory Map
 
-`OMM` uses `mem_ctrl_2048x32`, a 2048-word by 32-bit backing memory. The directory controller reserves the upper part of that address space for coherence metadata and stored directory data.
+`OMM` uses `directory_mem` as the directory-controller storage boundary. Metadata accesses go to a compact 64x8-SRAM-backed metadata store, while backing-data accesses go to `mem_ctrl_2048x32`, a 2048-word by 32-bit SRAM-backed memory.
 
-| Word address range | Owner | Purpose |
+| Word address range | Owner | Current purpose |
 |---:|---|---|
-| `0` to `127` | Directory controller | Coherent tracked line IDs. |
-| `128` to `1791` | Normal memory path | Main memory outside the directory-controller-owned tracked-line range. |
-| `1792` to `1919` | Directory controller | Metadata words, one per tracked line. |
-| `1920` to `2047` | Directory controller | Stored data words, one per tracked line. |
+| `0` to `127` | Directory metadata path | Metadata entries in `directory_mem`, routed to `mem64x8` rather than the 2048x32 backing SRAM. |
+| `128` to `1791` | Backing memory path | Main backing-memory address space. |
+| `1792` to `1919` | Directory controller | Cache 0 backup data words. |
+| `1920` to `2047` | Directory controller | Cache 1 backup data words. |
 
 The directory index is `request_addr[6:0]`, so the directory tracks 128 line IDs and does not currently store full tags.
 
 ### Directory Metadata Word
 
-| Bits | Field |
-|---:|---|
-| `1:0` | MSI state: invalid, shared, or modified. |
-| `3:2` | Sharer bits: bit 0 for cache 0, bit 1 for cache 1. |
-| `4` | Modified owner: 0 for cache 0, 1 for cache 1. |
-| `5` | Stored directory data valid. |
-| `31:6` | Reserved/unused. |
+`directory_mem` stores the metadata fields in three 8-bit SRAM lanes. Even and odd directory indices share an SRAM byte lane:
+
+| Field | Width | Meaning |
+|---|---:|---|
+| State | 2 bits | MSI state: invalid, shared, or modified. |
+| Sharers | 2 bits | Bit 0 for cache 0, bit 1 for cache 1. |
+| Owner | 1 bit | Modified owner: 0 for cache 0, 1 for cache 1. |
+| Valid data | 1 bit | Stored directory backup data is valid. |
+
+The remaining two bits in each packed metadata lane are unused.
 
 ## OMM_CPU CPU Address Path
 

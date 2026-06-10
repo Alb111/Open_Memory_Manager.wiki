@@ -35,15 +35,16 @@ make render-image
 | Core area | `[442, 442, 3490, 4680]` |
 | Clock period | 50 ns |
 | Clock net | `clk_pad/Y` |
-| Main SRAM macros | 16 x `gf180mcu_fd_ip_sram__sram512x8m8wm1` |
+| Main SRAM macros | 16 x `gf180mcu_fd_ip_sram__sram512x8m8wm1` plus 3 x `gf180mcu_fd_ip_sram__sram64x8m8wm1` metadata SRAMs |
 | Hard macros | wafer.space chip ID and logo |
 
-`OMM/librelane/config.yaml` contains explicit SRAM macro placement for the 4x4 SRAM grid in `mem_ctrl_2048x32`, PDN setup, pad configuration, and final view export.
+`OMM/librelane/config.yaml` contains explicit SRAM macro placement for the 4x4 backing-memory grid and the three metadata SRAMs inside `directory_mem`, PDN setup, pad configuration, and final view export.
 
 Current development notes:
 
-- KLayout DRC and Magic DRC steps are disabled in the current `OMM` LibreLane config.
-- `final/metrics.csv` currently reports no setup or hold timing violations, but reports lint warnings and max slew/fanout/cap violations. Treat the run as a development snapshot, not final signoff.
+- The current `final/metrics.csv` reports zero flow errors, zero setup/hold violation counts, and zero LVS/DRC error counts in the generated snapshot.
+- Lint warnings and max slew/cap violations are still present. Treat the run as a development snapshot, not final signoff.
+- The SRAM macro placement includes a small uniform X nudge intended to avoid marginal M3 spacing at SRAM edges.
 
 ## OMM_CPU Physical Setup
 
@@ -53,17 +54,15 @@ Current development notes:
 | Die area | `[0, 0, 1936, 2531]` |
 | Core area | `[442, 442, 1494, 2089]` |
 | Clock period | 50 ns |
-| Clock net | `i_chip_core.u_digital_dll.u_clk_out_buf/Z` |
+| Clock net | `clk_pad/Y` |
 | Main macros | 512x8 data SRAM, 64x8 tag SRAM, chip ID, logo |
-| Special placement | DLL delay-chain macro placement through `dll_macro_placement.cfg` |
 
-`OMM_CPU/librelane/config.yaml` includes the PicoRV32 source, cache-memory SRAM macro definitions, scan-chain source, DLL source, and the cache/MMIO/interposer RTL file list.
+`OMM_CPU/librelane/config.yaml` includes the PicoRV32 source, cache-memory SRAM macro definitions, scan-chain source, and the cache/MMIO/interposer RTL file list.
 
 Current development notes:
 
-- `RSZ_DONT_TOUCH_RX` protects the DLL delay-chain instances from resizing/cloning.
-- `MACRO_PLACEMENT_CFG` points to `dll_macro_placement.cfg`.
-- `final/metrics.csv` currently reports no setup or hold timing violations, but reports lint warnings and max fanout/cap violations, with max slew violations in at least the slow corner. Treat this as unfinished closure.
+- The current active tree has no DLL source file or DLL macro-placement file.
+- `final/metrics.csv` currently reports zero flow errors and no setup or hold timing violations, but reports lint warnings plus max slew/cap violations. Treat this as unfinished closure.
 
 ## Final View Contents
 
@@ -87,4 +86,4 @@ Both repos currently contain:
 - Review all warnings and electrical-rule violations.
 - Confirm pad assignments against the intended board/package.
 - Re-run gate-level simulation after regenerating `final/`.
-- Keep physical placement constraints for DLL delay elements and SRAM macros under version control.
+- Keep physical placement constraints for SRAM macros under version control.

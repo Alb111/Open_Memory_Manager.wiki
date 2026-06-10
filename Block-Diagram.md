@@ -14,15 +14,17 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    pads[GF180 pad ring<br/>clk, reset, input, bidir, analog] --> core[chip_core]
+    pads[GF180 pad ring<br/>clk, reset, 52 bidir signal pads] --> core[chip_core]
     core --> hk[housekeeping_top<br/>SPI flash boot]
     hk --> memmux[boot/debug memory mux]
     core --> di0[directory_interface 0]
     core --> di1[directory_interface 1]
     di0 --> dir[directory_controller]
     di1 --> dir
-    dir --> mem[mem_ctrl_2048x32<br/>16 x 512x8 SRAM macros]
-    memmux --> mem
+    dir --> dmem[directory_mem<br/>metadata + backing memory routing]
+    memmux --> dmem
+    dmem --> meta[metadata SRAM<br/>3 x 64x8 macros]
+    dmem --> mem[mem_ctrl_2048x32<br/>16 x 512x8 SRAM macros]
     dir --> di0
     dir --> di1
 ```
@@ -32,8 +34,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     pads[48 bidir pads<br/>clock and reset] --> core[chip_core]
-    core --> dll[digital_dll]
-    dll --> cpu[PicoRV32 RV32IM]
+    core --> cpu[PicoRV32 RV32IM]
     cpu --> sp[sp_addr_handler<br/>WHOAMI, MMIO, flush]
     sp --> cache[cache_controller]
     cache --> cmem[cache_mem<br/>data + tag/state SRAM]

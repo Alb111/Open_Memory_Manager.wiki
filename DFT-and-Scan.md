@@ -31,8 +31,7 @@ The scan chain uses spare bidirectional pads in the 0p5x0p5 pinout:
 
 | Bits | Contents |
 |---:|---|
-| `0` | DLL locked |
-| `4:1` | DLL tap |
+| `4:0` | Reserved/zero in the current active RTL. |
 | `5` | memory ready |
 | `6` | cores enabled |
 | `7` | CPU reset released |
@@ -50,9 +49,9 @@ The scan chain uses spare bidirectional pads in the 0p5x0p5 pinout:
 | `126:119` | GPIO output pins |
 | `127` | scan mode |
 
-## DLL Interaction
+## Clocking Interaction
 
-`scan_mode` also drives `digital_dll.bypass_i`. That keeps scan shifting on the external clock path rather than the delayed DLL clock path, which simplifies DFT timing and test bring-up.
+The current `OMM_CPU` checkout shifts and captures the scan chain from the same pad-derived clock used by the rest of `chip_core`. Older DLL-bypass notes do not apply to the active RTL tree.
 
 ## OMM Status
 
@@ -60,7 +59,7 @@ The scan chain uses spare bidirectional pads in the 0p5x0p5 pinout:
 
 | Signal | Current mapping |
 |---|---|
-| `dft_in` | `input[2]` |
+| `dft_in` | `bidir[42]` |
 | `dft_out` | `bidir[4]` |
 
 The current behavior is a direct loopback from `dft_in` to `dft_out`. A real scan chain has not been integrated into `OMM`.

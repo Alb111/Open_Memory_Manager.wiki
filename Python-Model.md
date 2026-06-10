@@ -10,10 +10,10 @@ The main executable system model lives in `OMM/cocotb/emulation`. It is the best
 |---|---|
 | `CPU.py` | Orchestrates multiple `Core` objects, memory/cache/directory connections, and test workloads. |
 | `core.py` | Issues read, write, and idle/no-valid AXI-style transactions for one simulated core. |
-| `memory_v2.py` | Word-addressable SRAM model with read/write strobes and a PicoRV32-like AXI-lite handler. |
-| `cache_v3.py` | Private cache-controller model with MSI states, misses, upgrades, snoops, dirty flushes, and eviction helpers. |
-| `directory_v2.py` | Central directory model tracking sharers, modified owner, memory writebacks, and snoop dispatch. |
-| `msi_v2.py` | Golden MSI transition rules for processor events and snoop events. |
+| `memory.py` | Word-addressable SRAM model with read/write strobes and a PicoRV32-like AXI-lite handler. |
+| `cache.py` | Private cache-controller model with MSI states, misses, upgrades, snoops, dirty flushes, and eviction helpers. |
+| `directory.py` | Central directory model tracking sharers, modified owner, memory writebacks, and snoop dispatch. |
+| `msi.py` | Golden MSI transition rules for processor events and snoop events. |
 | `weighted_round_robin.py` | Python model of weighted round-robin request arbitration. |
 | `sp_addr_handler.py` | Python reference for WHOAMI and MMIO special-address behavior. |
 | `axi_request_types.py` | Shared transaction containers for normal memory and coherence requests. |

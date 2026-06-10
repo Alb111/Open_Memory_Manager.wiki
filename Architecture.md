@@ -6,8 +6,8 @@ The project currently has two hardware tracks that share protocol ideas and some
 
 | Track | Top level | Slot | Main purpose |
 |---|---|---:|---|
-| `OMM` | `src/chip_top.sv` -> `src/chip_core.sv` | `1x1` | Directory/memory-side Open Memory Manager chip shell with bootloader, two directory-interface endpoints, MSI directory controller, and 2048x32 backing memory. |
-| `OMM_CPU` | `src/chip_top.sv` -> `src/chip_core.sv` | `0p5x0p5` | One PicoRV32 cache endpoint with local cache controller, MMIO, interposer cache interface, digital DLL, GPIO, and scan chain. |
+| `OMM` | `src/chip_top.sv` -> `src/chip_core.sv` | `1x1` | Directory/memory-side Open Memory Manager chip shell with bootloader, two directory-interface endpoints, MSI directory controller, metadata SRAMs, and 2048x32 backing memory. |
+| `OMM_CPU` | `src/chip_top.sv` -> `src/chip_core.sv` | `0p5x0p5` | One PicoRV32 cache endpoint with local cache controller, MMIO, interposer cache interface, GPIO, and scan chain. |
 
 The intended system is a coherent shared-memory design where CPU cache endpoints communicate with a directory/memory manager over a narrow serialized interposer-style link. In the current source tree, that system is split: `OMM_CPU` contains the CPU endpoint, while `OMM` contains the directory/memory-side implementation and the richer Python model.
 
@@ -22,7 +22,10 @@ The intended system is a coherent shared-memory design where CPU cache endpoints
 - `directory_controller`: MSI directory controller for two caches.
 - `wrr_arbiter`: round-robin arbitration support.
 - `tserializer` and `rserializer`: serializer smoke/plumbing instances.
-- `mem_ctrl_2048x32`: 2048-word by 32-bit backing memory built from GF180 SRAM macros.
+- `directory_mem`: routes directory metadata accesses to three 64x8 SRAM macros and backing-memory accesses to `mem_ctrl_2048x32`.
+- `mem_ctrl_2048x32`: 2048-word by 32-bit backing memory built from sixteen GF180 512x8 SRAM macros.
+
+`OMM` currently exposes only clock, reset, and bidirectional signal pads at top level. Former input-only boot/debug/DFT functions are now carried on appended bidirectional pads.
 
 The current `OMM` RTL does not instantiate PicoRV32 cores. CPU and cache behavior is represented by the Python model and by the serialized directory-interface ports.
 
@@ -32,7 +35,6 @@ The current `OMM` RTL does not instantiate PicoRV32 cores. CPU and cache behavio
 
 `OMM_CPU/src/chip_core.sv` currently integrates:
 
-- `digital_dll`: optional delayed clock path, bypassed in scan mode.
 - `picorv32`: RV32IM CPU with reset held until SRAM initialization finishes.
 - `sp_addr_handler`: WHOAMI, MMIO, and cache-flush special-address path.
 - `cache_controller`: local MSI-style cache controller.
@@ -58,5 +60,6 @@ Cache endpoints issue commands such as `BusRd`, `BusRDX`, `BusUPGR`, `EvictClean
 
 - The CPU endpoint and directory/memory manager are not yet assembled into one complete multi-core top-level.
 - Firmware boot flow is implemented in `OMM`, while the current `OMM_CPU` path starts the CPU after SRAM clear without a checked-in firmware loader.
+- The current `OMM_CPU` checkout uses the pad-derived clock directly; older DLL-oriented notes no longer describe the active RTL tree.
 - Some documentation and inherited template comments in the repositories still describe future intent rather than the exact current RTL.
 - Physical design artifacts exist, but final signoff closure and precheck readiness should still be treated as open work.
