@@ -33,6 +33,7 @@ These repositories are still incomplete. The documentation below describes the c
 - [Special Address Handling](Special-Address-Handling)
 - [Memory Map](Memory-Map)
 - [DFT and Scan](DFT-and-Scan)
+- [CPU Scan Chains](Scan-Chains)
 
 ### Implementation
 
